@@ -74,6 +74,7 @@ def train_one_epoch(
 
             forecast_loss = F.smooth_l1_loss(forecast, target, beta=huber_beta)
             base_loss = F.smooth_l1_loss(base_pred, target, beta=huber_beta)
+            # Subtracting the same base on both sides makes this repeat the forecast loss.
             residual_loss = F.smooth_l1_loss(
                 forecast - base_pred, residual_target, beta=huber_beta
             )
@@ -114,6 +115,7 @@ def evaluate(
     agg = aggregate_by.lower()
     if agg not in {"batch", "element"}:
         raise ValueError(f"Unsupported aggregation '{aggregate_by}', choose 'batch' or 'element'.")
+    # Element aggregation gives each prediction equal weight, even in a partial batch.
     reduce_mode = "sum" if agg == "element" else "mean"
 
     total_loss = 0.0

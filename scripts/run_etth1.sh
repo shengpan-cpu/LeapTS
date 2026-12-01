@@ -12,7 +12,7 @@ DATA_PATH="${LOCAL_DATA_DIR}/ETTh1.csv"
 
 SEQ_LEN=96
 BATCH_SIZE=256
-PRED_LENS=(24 36 48 60)
+PRED_LENS=(48 60)
 
 NUM_CLUSTERS=2
 
@@ -20,8 +20,6 @@ if [[ ! -f "${DATA_PATH}" ]]; then
   echo "[ERROR] Missing data file: '${DATA_PATH}'." >&2
   exit 1
 fi
-
-
 
 for pred_len in "${PRED_LENS[@]}"; do
   echo ">>> LeapTS | dataset=ETTh1 seq_len=${SEQ_LEN} pred_len=${pred_len} clusters=${NUM_CLUSTERS}"

@@ -7,6 +7,8 @@ from pandas.tseries.frequencies import to_offset
 
 
 class TimeFeature:
+    """Base class for extracting one calendar feature from a timestamp index."""
+
     def __call__(self, index: pd.DatetimeIndex) -> np.ndarray:
         raise NotImplementedError
 

@@ -5,6 +5,8 @@ import torch.nn as nn
 
 
 class RevIN(nn.Module):
+    """Normalize each variable per input window and reverse the transform."""
+
     def __init__(self, num_features: int, eps=1e-5, affine=True, subtract_last=False):
         """
         :param num_features: the number of features or channels
@@ -133,6 +135,7 @@ class NeuralCDEController(nn.Module):
         tf = self.time_field(aug)
         control_step = self.control_proj(delta_control.to(state.dtype))
 
+        # Take one Euler-style step with separate control and time contributions.
         delta_h = vf * control_step + tf * delta_t
         return state + delta_h
 

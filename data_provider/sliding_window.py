@@ -15,6 +15,8 @@ from utils import time_features
 
 @dataclass
 class SeriesStats:
+    """Store the training mean and scale for conversion back to original units."""
+
     mean: np.ndarray
     std: np.ndarray
 
@@ -25,6 +27,8 @@ class SeriesStats:
 
 
 class _BaseDataset(Dataset):
+    """Expose aligned history, label, and calendar windows for a dataset split."""
+
     def __init__(
         self,
         root_path: str,
@@ -55,6 +59,7 @@ class _BaseDataset(Dataset):
     def __getitem__(self, index: int):
         s_begin = index
         s_end = s_begin + self.seq_len
+        # Only the final pred_len entries are targets. Earlier entries overlap the input.
         r_begin = s_end - self.label_len
         r_end = r_begin + self.label_len + self.pred_len
 
@@ -69,9 +74,12 @@ class _BaseDataset(Dataset):
 
 
 class DatasetETTHour(_BaseDataset):
+    """Load hourly ETT data with fixed splits and calendar features."""
+
     def _read_data(self) -> None:
         df_raw = pd.read_csv(self.root_path / self.data_path)
 
+        # Both ETT loaders use fixed 30-day months with a 12/4/4 train/val/test split.
         border1s = [0, 12 * 30 * 24 - self.seq_len, 12 * 30 * 24 + 4 * 30 * 24 - self.seq_len]
         border2s = [12 * 30 * 24, 12 * 30 * 24 + 4 * 30 * 24, 12 * 30 * 24 + 8 * 30 * 24]
         border1 = border1s[self.set_type]
@@ -84,6 +92,7 @@ class DatasetETTHour(_BaseDataset):
             df_data = df_raw[[self.target]]
 
         if self.scale:
+            # Learn the scaling statistics on the training interval and apply them to each split.
             train_data = df_data[border1s[0]:border2s[0]]
             self.scaler.fit(train_data.values)
             data = self.scaler.transform(df_data.values)
@@ -104,6 +113,8 @@ class DatasetETTHour(_BaseDataset):
 
 
 class DatasetETTMinute(_BaseDataset):
+    """Load 15-minute ETT data with fixed splits and quarter-hour calendar features."""
+
     def _read_data(self) -> None:
         df_raw = pd.read_csv(self.root_path / self.data_path)
 
@@ -141,6 +152,8 @@ class DatasetETTMinute(_BaseDataset):
 
 
 class DatasetCustom(_BaseDataset):
+    """Load benchmark CSV data using chronological 70/10/20 splits."""
+
     def _read_data(self) -> None:
         df_raw = pd.read_csv(self.root_path / self.data_path)
 
@@ -161,6 +174,7 @@ class DatasetCustom(_BaseDataset):
         num_train = int(len(df_raw) * 0.7)
         num_test = int(len(df_raw) * 0.2)
         num_val = len(df_raw) - num_train - num_test
+        # Include preceding history so validation and test targets start at their split boundaries.
         border1s = [0, num_train - self.seq_len, len(df_raw) - num_test - self.seq_len]
         border2s = [num_train, num_train + num_val, len(df_raw)]
         border1 = border1s[self.set_type]
@@ -190,6 +204,8 @@ class DatasetCustom(_BaseDataset):
 
 
 class DatasetPemsNPZ(_BaseDataset):
+    """Load traffic sensor values from NPZ and generate regular timestamps."""
+
     TRAIN_RATIO = 0.7
     TEST_RATIO = 0.2
 
@@ -200,6 +216,7 @@ class DatasetPemsNPZ(_BaseDataset):
             raise ValueError(f"Expected key 'data' in npz file: {npz_path}")
         data = npz["data"]
         if data.ndim == 3:
+            # PEMS04 keeps channel 0. Other PEMS inputs flatten sensors and channels together.
             stem = Path(self.data_path).stem.lower()
             if stem == "pems04":
                 data = data[:, :, 0]

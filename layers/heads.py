@@ -74,6 +74,8 @@ def derive_segment_lengths(target_window: int, context_window: int, seasonal_cyc
 
 
 class HierarchicalAdaptiveHead(nn.Module):
+    """Define shared layers and segment length ranges for adaptive scheduling heads."""
+
     def __init__(
         self,
         n_vars: int,
@@ -154,6 +156,8 @@ class HierarchicalAdaptiveHead(nn.Module):
 
 
 class HierarchicalAdaptiveHeadParallel(HierarchicalAdaptiveHead):
+    """Provide the base interface for heads that schedule variables in parallel."""
+
     def __init__(
         self,
         *args,

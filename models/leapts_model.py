@@ -10,6 +10,7 @@ from layers.components import RevIN
 
 
 class LeapTSModel(nn.Module):
+    """Prepare look-back windows and forecast with the clustered scheduling head."""
 
     def __init__(
         self,
@@ -104,6 +105,7 @@ class LeapTSModel(nn.Module):
             context = context + time_emb
 
         context = self.input_dropout(context)
+        # The head takes one look-back vector per variable in [batch, variable, 1, time] order.
         features = context.permute(0, 2, 1)
         embedded = features.unsqueeze(-2)
         return embedded

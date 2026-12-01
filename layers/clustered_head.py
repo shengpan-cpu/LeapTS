@@ -9,6 +9,7 @@ from .heads import HierarchicalAdaptiveHeadParallel
 
 
 class ClusteredAdaptiveCDEHead(HierarchicalAdaptiveHeadParallel):
+    """Schedule forecast segments with a CDE controller shared within each variable cluster."""
 
     def __init__(
         self,
@@ -204,12 +205,14 @@ class ClusteredAdaptiveCDEHead(HierarchicalAdaptiveHeadParallel):
             ).to(lengths.dtype)
             lengths = torch.minimum(lengths, remain_clamped)
 
+            # Round the cursor advance and keep the continuous length for differentiable masks.
             lengths_int = lengths.round().clamp(min=0).long()
             length_history.append(lengths_int.detach().cpu())
 
             segments = torch.stack([head(state) for head in self.segment_heads], dim=2)
             segment_values = (probs.unsqueeze(-1) * segments).sum(dim=2)
 
+            # Map full-horizon positions to segment offsets relative to the cursor.
             start = cursor.unsqueeze(-1)
             offsets = index_template - start
             offsets_f = offsets.to(lengths.dtype)
@@ -233,6 +236,7 @@ class ClusteredAdaptiveCDEHead(HierarchicalAdaptiveHeadParallel):
             if not progress.any():
                 break
 
+            # Re-encode the updated context and inject the segment summary before the next CDE step.
             summary_hidden = torch.tanh(self.summary_proj(segment_summary))
             feedback_hidden = self.feedback_encoder(
                 segment_summary.reshape(-1, self.target_window)
