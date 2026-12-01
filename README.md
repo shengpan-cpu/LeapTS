@@ -5,7 +5,7 @@
   <p>
     <a href="https://arxiv.org/abs/2605.10292"><img src="https://img.shields.io/badge/LeapTS-Paper-red?logo=arxiv&amp;logoColor=white" alt="LeapTS Paper on arXiv" /></a>
     &nbsp;&nbsp;
-    <a href="https://anonymous.4open.science/r/LeapTS-E5C7"><img src="https://img.shields.io/badge/LeapTS-Code-536af5?logo=github&amp;logoColor=white" alt="LeapTS Code" /></a>
+    <a href="https://github.com/shengpan-cpu/LeapTS"><img src="https://img.shields.io/badge/LeapTS-Code-536af5?logo=github&amp;logoColor=white" alt="LeapTS Code" /></a>
   </p>
 </div>
 
